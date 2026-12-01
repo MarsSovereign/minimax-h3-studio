@@ -81,3 +81,19 @@ class WildcardCorsTests(APIAppTestCase):
         response = await self.client.get("/api/presets", headers={"Origin": "http://any.host"})
         self.assertEqual(response.headers["Access-Control-Allow-Origin"], "http://any.host")
         self.assertIn("Origin", response.headers["Vary"])
+
+
+class OpenAIModelListTests(APIAppTestCase):
+    settings_overrides = {"api_token": "s3cret"}
+
+    async def test_lists_studio_choices_behind_the_token(self):
+        self.assertEqual((await self.client.get("/v1/models")).status, 401)
+        response = await self.client.get("/v1/models", headers={"Authorization": "Bearer s3cret"})
+        self.assertEqual(response.status, 200)
+        body = await response.json()
+        ids = [item["id"] for item in body["data"]]
+        self.assertEqual(body["object"], "list")
+        self.assertEqual(ids[0], "h3")
+        for key in ("fasth3-omniref", "larryvrh-v4-sparse", "qwen-image-21-turbo", "qwen3_tts"):
+            self.assertIn(key, ids)
+        self.assertEqual(len(ids), len(set(ids)))

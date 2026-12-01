@@ -29,6 +29,7 @@ def make_app(settings=None, engine=None, *, start_worker=True):
     app["settings"], app["store"], app["worker"] = settings, store, worker
     app.router.add_get("/api/health", system.health)
     app.router.add_get("/api/presets", system.presets)
+    app.router.add_get("/v1/models", system.openai_models)
     app.router.add_get("/api/jobs", jobs.list_jobs)
     app.router.add_post("/api/jobs", submissions.create_job)
     app.router.add_get("/api/jobs/{id}", jobs.get_job)

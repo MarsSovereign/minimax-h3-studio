@@ -62,6 +62,18 @@ async def health(request):
     )
 
 
+async def openai_models(request):
+    """OpenAI-style model list, so tools such as infinite-canvas can fetch Studio's choices as a channel.
+
+    `h3` lets Studio pick the recommended video LoRA for the mode and resolution; the other video ids are
+    LoRA keys, then image models and speech models. Generation itself goes through /api/jobs.
+    """
+    ids = ["h3", *LORAS, *IMAGE_MODELS, *SPEECH_MODELS]
+    return web.json_response(
+        {"object": "list", "data": [{"id": key, "object": "model", "owned_by": "h3-studio"} for key in ids]}
+    )
+
+
 async def presets(request):
     return web.json_response(
         {

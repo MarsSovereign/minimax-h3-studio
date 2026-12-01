@@ -133,7 +133,7 @@ Everything machine-specific lives in `.env` (git-ignored; never commit it). `.en
 | `H3_SERVICE_USER` | | SSH user | User the service runs as |
 | `H3_SERVICE` | | `h3-server` | systemd unit name |
 | `H3_HOST` / `H3_PORT` | | `0.0.0.0` / `8190` | Address the server listens on |
-| `H3_API_TOKEN` | | | Optional API token: `/api/*` except `/api/health` then needs `Authorization: Bearer <token>`; the web UI asks once per browser. `/files/*` stays open |
+| `H3_API_TOKEN` | | | Optional API token: `/api/*` and `/v1/*` except `/api/health` then need `Authorization: Bearer <token>`; the web UI asks once per browser. `/files/*` stays open |
 | `H3_CORS_ORIGINS` | | | Comma-separated browser origins allowed to call the API from another host (e.g. an infinite-canvas page); `*` allows any |
 | `H3_COMFY_ARGS` | | `--enable-triton-backend --use-sage-attention` | Extra ComfyUI CLI flags; set it empty if triton / sageattention are not installed |
 | `HF_ENDPOINT` | | `https://huggingface.co` | Hugging Face mirror for model downloads |
@@ -420,6 +420,7 @@ With `H3_API_TOKEN` set, send `Authorization: Bearer <token>` on every call exce
 |---|---|---|
 | GET | `/api/health` | server state, running job, resident base model |
 | GET | `/api/presets` | resolutions, model groups, LoRAs, default LoRA per mode and resolution, picture sizes, music length range, upscale targets |
+| GET | `/v1/models` | OpenAI-style model list (`h3`, video LoRA keys, image models, speech models) so tools such as infinite-canvas can add Studio as a channel; generation still goes through `/api/jobs` |
 | GET | `/api/jobs` | recent jobs |
 | POST | `/api/jobs` | create a job (multipart form, below) |
 | GET | `/api/jobs/{id}` | one job |

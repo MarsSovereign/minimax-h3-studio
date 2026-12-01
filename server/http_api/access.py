@@ -1,7 +1,7 @@
 """Cross-origin access and the optional API token, applied to every request.
 
 Browser tools on another origin (an infinite-canvas page, a local agent UI) may call the API only when
-their origin is listed in H3_CORS_ORIGINS. With H3_API_TOKEN set, /api/* except /api/health needs
+their origin is listed in H3_CORS_ORIGINS. With H3_API_TOKEN set, /api/* and /v1/* except /api/health need
 `Authorization: Bearer <token>`; /files/* stays open because media elements cannot send headers and
 file names are unguessable random ids that only the authenticated API reveals.
 """
@@ -45,7 +45,7 @@ def access_middleware(settings):
             )
         elif (
             token
-            and request.path.startswith("/api/")
+            and request.path.startswith(("/api/", "/v1/"))
             and request.path not in PUBLIC_API
             and not authorized(request, token)
         ):
